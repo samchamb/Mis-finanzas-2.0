@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mi Finanzas 🌿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script>
+  function mfShowError(msg) {
+    var el = document.getElementById('root');
+    if (el) {
+      el.innerHTML = '<div style="max-width:520px;margin:80px auto;padding:24px 28px;background:#fff;border:1px solid #E7E1D2;border-radius:20px;font-family:sans-serif;color:#33402E;">' +
+        '<h2 style="margin-top:0;">🌿 Mi Finanzas no pudo cargar</h2>' +
+        '<p style="font-size:14px;line-height:1.5;">' + msg + '</p>' +
+        '<p style="font-size:13px;color:#8A9481;">Esta página necesita conexión a internet la primera vez que se abre, para descargar React, Babel y Chart.js. Si tu conexión está bien, intenta recargar la página (F5).</p>' +
+        '</div>';
+    }
+  }
+  window.addEventListener('error', function (e) {
+    if (e && e.message) mfShowError('Ocurrió un error al iniciar la aplicación: ' + e.message);
+  });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js" onerror="mfShowError('No se pudo cargar React desde internet. Revisa tu conexión.')"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js" onerror="mfShowError('No se pudo cargar ReactDOM desde internet. Revisa tu conexión.')"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7/babel.min.js" onerror="mfShowError('No se pudo cargar Babel desde internet. Revisa tu conexión.')"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js" onerror="mfShowError('No se pudo cargar Chart.js desde internet. Revisa tu conexión.')"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="mfShowError('No se pudo cargar el módulo de Excel desde internet. Revisa tu conexión.')"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<style>
+  :root {
+    --sage: #8CA37E; --sage-light: #E4EEDB; --sage-dark: #3F5A3D;
+    --cream: #F7F3EA; --cream-deep: #EFE8D8; --white: #FFFFFF;
+    --pink: #F3C7CF; --pink-deep: #E9A5B2; --yellow: #FBE7A1; --yellow-deep: #F0CE68;
+    --blue: #C6DCF0; --blue-deep: #9DBFE0; --lilac: #DACDEF; --lilac-deep: #BBA3DD;
+    --text: #33402E; --text-muted: #8A9481; --border: #E7E1D2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--cream); }
+  body { font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif; color: var(--text); }
+  #root { min-height: 100vh; }
+
+  .mf-app { display: flex; min-height: 100vh; background: var(--cream); }
+  .mf-sidebar { width: 220px; background: var(--white); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; flex-shrink: 0; transition: transform .25s ease; z-index: 60; }
+  .mf-sidebar-close { display: none; }
+  .mf-brand { padding: 4px 8px 20px; border-bottom: 1px solid var(--border); margin-bottom: 12px; position: relative; }
+  .mf-brand-logo { width: 38px; height: 38px; border-radius: 12px; background: var(--sage-light); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; font-size: 19px; }
+  .mf-brand-name { font-weight: 700; font-size: 15px; letter-spacing: 0.5px; color: var(--sage-dark); }
+  .mf-brand-tag { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+  .mf-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .mf-nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: none; background: transparent; color: var(--text-muted); font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s ease, color .15s ease; font-family: inherit; }
+  .mf-nav-item:hover { background: var(--cream); color: var(--text); }
+  .mf-nav-item.active { background: var(--sage-light); color: var(--sage-dark); font-weight: 600; }
+  .mf-sidebar-plant { text-align: center; font-size: 40px; padding-top: 12px; }
+
+  .mf-topbar { display: none; }
+  .mf-overlay { display: none; }
+
+  .mf-main { flex: 1; padding: 28px 32px 60px; max-width: 100%; min-width: 0; }
+  .mf-page { display: flex; flex-direction: column; gap: 20px; }
+
+  .mf-dash-header { display: grid; grid-template-columns: 1fr auto 1.4fr; gap: 20px; align-items: center; }
+  .mf-greeting { font-size: 26px; font-weight: 700; margin: 0; }
+  .mf-subgreeting { margin: 2px 0 0; color: var(--text-muted); font-size: 14px; }
+  .mf-motivation { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; font-weight: 500; padding: 16px 20px; }
+
+  .mf-card { background: var(--white); border-radius: 20px; padding: 18px 20px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(63,90,61,0.04); overflow-x: auto; }
+
+  .mf-summary-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .mf-summary-card { display: flex; flex-direction: column; gap: 4px; }
+  .mf-summary-card-pct { align-items: center; text-align: center; }
+  .mf-summary-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; font-size: 19px; }
+  .mf-summary-label { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.4px; }
+  .mf-summary-value { font-size: 21px; font-weight: 700; }
+  .mf-summary-sub { font-size: 11.5px; color: var(--text-muted); }
+
+  .mf-charts-grid { display: grid; grid-template-columns: 1.1fr 1.1fr 1fr; gap: 16px; }
+  .mf-chart-card { display: flex; flex-direction: column; gap: 10px; }
+  .mf-card-title { font-size: 12.5px; font-weight: 700; color: var(--text); letter-spacing: 0.3px; display: flex; align-items: center; gap: 6px; }
+  .mf-card-title-row { display: flex; justify-content: space-between; align-items: center; }
+
+  .mf-donut-row { display: flex; align-items: center; gap: 14px; }
+  .mf-donut-canvas-wrap { width: 150px; height: 190px; position: relative; flex-shrink: 0; }
+  .mf-donut-legend { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 12px; min-width: 0; }
+  .mf-donut-total { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; line-height: 1.3; }
+  .mf-donut-total strong { font-size: 15px; color: var(--text); }
+  .mf-legend-row { display: flex; align-items: center; gap: 6px; }
+  .mf-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .mf-legend-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mf-legend-amt { color: var(--text-muted); white-space: nowrap; }
+  .mf-legend-pct { font-weight: 700; width: 32px; text-align: right; }
+
+  .mf-budget-row { display: flex; align-items: center; gap: 16px; }
+  .mf-budget-list { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .mf-budget-item { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .mf-budget-pct { align-self: flex-end; font-weight: 700; font-size: 11px; color: var(--text-muted); }
+
+  .mf-lower-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .mf-goals-mini { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+  .mf-goal-mini { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; position: relative; }
+  .mf-goal-mini-top { display: flex; justify-content: space-between; gap: 8px; }
+  .mf-goal-mini-amt { color: var(--text-muted); font-size: 11.5px; white-space: nowrap; }
+  .mf-goal-mini-pct { align-self: flex-end; font-size: 11px; font-weight: 700; color: var(--sage-dark); }
+
+  .mf-mini-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  .mf-mini-table th { text-align: left; color: var(--text-muted); font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+  .mf-mini-table td { padding: 6px 6px; border-bottom: 1px solid var(--cream); }
+
+  .mf-fixed-summary { display: flex; align-items: center; gap: 10px; font-size: 12px; margin-top: 10px; }
+  .mf-fixed-summary > span:first-child { white-space: nowrap; color: var(--text-muted); }
+  .mf-fixed-summary > span:last-child { font-weight: 700; }
+
+  .mf-ant-total { display: flex; justify-content: space-between; align-items: center; background: var(--pink); border-radius: 14px; padding: 10px 14px; font-size: 12.5px; font-weight: 700; margin-top: 10px; }
+  .mf-ant-total strong { font-size: 15px; }
+
+  .mf-tip { display: flex; align-items: center; gap: 10px; background: var(--cream-deep); font-size: 13px; font-weight: 500; }
+
+  .mf-empty { text-align: center; color: var(--text-muted); font-size: 13px; padding: 24px 0; }
+  .mf-empty.small { padding: 8px 0; }
+
+  .mf-monthpicker { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .mf-monthpicker-eyebrow { font-size: 10px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; }
+  .mf-monthpicker-btn { display: flex; align-items: center; gap: 8px; background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 10px 18px; font-size: 15px; font-weight: 700; cursor: pointer; color: var(--text); font-family: inherit; }
+  .mf-monthpicker-list { position: absolute; top: 100%; margin-top: 6px; background: var(--white); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); z-index: 20; overflow: hidden; min-width: 160px; }
+  .mf-monthpicker-opt { padding: 10px 16px; font-size: 13px; cursor: pointer; }
+  .mf-monthpicker-opt:hover { background: var(--cream); }
+  .mf-monthpicker-opt.active { background: var(--sage-light); color: var(--sage-dark); font-weight: 700; }
+  .mf-monthpicker-add { border-top: 1px solid var(--border); font-weight: 700; color: var(--sage-dark); }
+
+  .mf-page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .mf-page-head h1 { font-size: 21px; margin: 0; }
+  .mf-page-head-actions { display: flex; align-items: center; gap: 14px; }
+
+  .mf-btn-primary { display: flex; align-items: center; gap: 6px; background: var(--sage-dark); color: white; border: none; border-radius: 14px; padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .mf-btn-primary:hover { background: #34492f; }
+  .mf-btn-block { width: 100%; justify-content: center; margin-top: 6px; }
+
+  .mf-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .mf-table th { text-align: left; color: var(--text-muted); font-weight: 600; padding: 10px; border-bottom: 1px solid var(--border); font-size: 11.5px; letter-spacing: 0.3px; }
+  .mf-table td { padding: 10px; border-bottom: 1px solid var(--cream); }
+  .mf-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .mf-badge.in { background: var(--sage-light); color: var(--sage-dark); }
+  .mf-badge.out { background: var(--pink); color: #9C4A5C; }
+  .mf-badge.fijo { background: var(--blue); color: #3F6591; }
+  .mf-badge.hormiga { background: var(--yellow); color: #9C7A1F; }
+  .mf-badge.meta { background: var(--lilac); color: #6B4FA0; }
+  .mf-badge.otro { background: var(--cream-deep); color: var(--text-muted); }
+  .mf-badge.realizado { background: var(--sage-light); color: var(--sage-dark); }
+  .mf-badge.pendiente { background: var(--pink); color: #9C4A5C; }
+  .mf-file-btn { display: block; text-align: center; }
+  .mf-file-btn input[type="file"] { display: none; }
+  .mf-pos { color: var(--sage-dark); font-weight: 700; }
+  .mf-neg { color: #C4677C; font-weight: 700; }
+  .mf-icon-btn { background: transparent; border: none; cursor: pointer; color: var(--text-muted); padding: 4px; border-radius: 8px; display: inline-flex; font-size: 14px; }
+  .mf-icon-btn:hover { background: var(--cream); color: var(--text); }
+  .mf-checkbox { background: transparent; border: none; font-size: 16px; cursor: pointer; }
+
+  .mf-goals-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .mf-goal-card { display: flex; flex-direction: column; gap: 10px; }
+  .mf-goal-card-head { display: flex; justify-content: space-between; align-items: center; }
+  .mf-goal-card-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+  .mf-goal-icon { font-size: 20px; }
+  .mf-goal-card-actions { display: flex; gap: 2px; }
+  .mf-goal-amounts { font-size: 18px; font-weight: 700; }
+  .mf-goal-amounts span { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+  .mf-goal-footer { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); }
+
+  .mf-config-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .mf-chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .mf-chip { display: flex; align-items: center; gap: 6px; background: var(--sage-light); color: var(--sage-dark); padding: 6px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .mf-chip .mf-chip-x { cursor: pointer; font-weight: 700; }
+  .mf-add-row { display: flex; gap: 8px; }
+  .mf-add-row input { flex: 1; }
+  .mf-config-note { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin: 8px 0 0; }
+  .mf-drive-user { display: flex; align-items: center; justify-content: space-between; background: var(--sage-light); border-radius: 12px; padding: 8px 12px; font-size: 12.5px; font-weight: 600; color: var(--sage-dark); margin: 10px 0; }
+  .mf-drive-user button { background: transparent; border: none; color: var(--sage-dark); text-decoration: underline; cursor: pointer; font-size: 12px; font-family: inherit; }
+  .mf-btn-secondary { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--white); color: var(--sage-dark); border: 1.5px solid var(--sage); border-radius: 14px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; font-family: inherit; }
+  .mf-btn-secondary:hover { background: var(--sage-light); }
+  .mf-backup-list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
+  .mf-backup-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 12.5px; }
+  .mf-backup-row-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .mf-backup-row-actions button { border: none; border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .mf-backup-restore { background: var(--sage-light); color: var(--sage-dark); }
+  .mf-backup-delete { background: var(--pink); color: #9C4A5C; }
+  .mf-drive-note { font-size: 11.5px; color: var(--text-muted); background: var(--cream); border-radius: 10px; padding: 8px 10px; line-height: 1.5; margin-top: 8px; }
+
+  .mf-field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; }
+  .mf-field input, .mf-field select { border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; font-family: inherit; color: var(--text); background: var(--cream); }
+  .mf-field input:focus, .mf-field select:focus { outline: 2px solid var(--sage); }
+
+  .mf-modal-overlay { position: fixed; inset: 0; background: rgba(51,64,46,0.35); display: flex; align-items: center; justify-content: center; z-index: 100; }
+  .mf-modal { background: white; border-radius: 22px; padding: 24px 26px; width: 380px; max-width: 90vw; max-height: 86vh; overflow-y: auto; }
+  .mf-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .mf-modal-head h3 { margin: 0; font-size: 16px; }
+
+  @media (max-width: 1100px) {
+    .mf-charts-grid, .mf-lower-grid, .mf-goals-grid, .mf-config-grid { grid-template-columns: 1fr; }
+    .mf-summary-grid { grid-template-columns: repeat(2, 1fr); }
+    .mf-dash-header { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .mf-topbar {
+      display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 40;
+      background: var(--white); border-bottom: 1px solid var(--border); padding: 14px 18px;
+    }
+    .mf-topbar-menu-btn { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; flex-shrink: 0; }
+    .mf-topbar-brand { font-weight: 700; font-size: 14px; color: var(--sage-dark); letter-spacing: 0.4px; }
+
+    .mf-app { flex-direction: column; }
+    .mf-sidebar { position: fixed; top: 0; left: 0; height: 100dvh; width: 250px; transform: translateX(-100%); box-shadow: 12px 0 32px rgba(0,0,0,0.12); }
+    .mf-sidebar.open { transform: translateX(0); }
+    .mf-sidebar-close { display: flex; position: absolute; top: 0; right: -6px; background: var(--cream); border: 1px solid var(--border); border-radius: 10px; width: 30px; height: 30px; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; }
+    .mf-overlay.open { display: block; position: fixed; inset: 0; background: rgba(51,64,46,0.35); z-index: 55; }
+
+    .mf-main { max-width: 100vw; padding: 18px 16px 50px; }
+    .mf-summary-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .mf-summary-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mf-summary-value { font-size: 18px; }
+    .mf-page-head { flex-direction: column; align-items: stretch; }
+    .mf-page-head-actions { flex-direction: column; align-items: stretch; }
+    .mf-dash-header { gap: 14px; }
+    .mf-donut-row { flex-direction: column; }
+    .mf-donut-canvas-wrap { width: 100%; }
+    .mf-budget-row { flex-direction: column; }
+    .mf-goal-card-head { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div id="root"><div style="max-width:420px;margin:100px auto;text-align:center;font-family:sans-serif;color:#8A9481;">🌿 Cargando Mi Finanzas…</div></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useMemo, useEffect, useRef } = React;
+
+/* ---------------------------------------------------------------------- */
+/* DATA / CONSTANTS                                                        */
+/* ---------------------------------------------------------------------- */
+
+const PALETTE = {
+  sage: "#8CA37E", sageLight: "#E4EEDB", sageDark: "#3F5A3D",
+  cream: "#F7F3EA", creamDeep: "#EFE8D8", white: "#FFFFFF",
+  pink: "#F3C7CF", pinkDeep: "#E9A5B2", yellow: "#FBE7A1", yellowDeep: "#F0CE68",
+  blue: "#C6DCF0", blueDeep: "#9DBFE0", lilac: "#DACDEF", lilacDeep: "#BBA3DD",
+  text: "#33402E", textMuted: "#8A9481", border: "#E7E1D2",
+};
+
+const ICONS = {
+  Home: "🏠", Receipt: "🧾", ClipboardList: "📋", Target: "🎯", Coffee: "☕",
+  BarChart3: "📊", Settings: "⚙️", Plus: "➕", Calendar: "📅", ChevronDown: "▾",
+  Wallet: "💰", ShoppingBag: "💸", PiggyBank: "🐷", CreditCard: "💳",
+  Trash2: "🗑️", X: "✕", Check: "✔️", Leaf: "🌿", Sparkles: "✨",
+  TrendingUp: "📈", TrendingDown: "📉", Pencil: "✏️", Upload: "⬆️",
+};
+function Icon({ name, size = 16, color }) {
+  return <span style={{ fontSize: size, lineHeight: 1, color: color || "inherit" }}>{ICONS[name] || ""}</span>;
+}
+
+const CATEGORY_LIST = ["Comida", "Transporte", "Compras", "Salud", "Entretenimiento", "Servicios", "Hogar", "Mascotas", "Educación", "Ahorro"];
+const CATEGORY_ICON = { Comida: "🍔", Transporte: "🚗", Compras: "🛍️", Salud: "💊", Entretenimiento: "🎬", Servicios: "💡", Hogar: "🏠", Mascotas: "🐾", Educación: "📚", Ahorro: "🐷" };
+const CATEGORY_COLOR = { Comida: PALETTE.pinkDeep, Transporte: PALETTE.blueDeep, Compras: PALETTE.lilacDeep, Salud: PALETTE.yellowDeep, Entretenimiento: PALETTE.sage, Servicios: PALETTE.sageDark, Hogar: "#D9B48F", Mascotas: "#B8D8BA", Educación: "#9DBFE0", Ahorro: "#C9A8D8" };
+const CATEGORY_TYPE = { Comida: "necesidad", Transporte: "necesidad", Servicios: "necesidad", Hogar: "necesidad", Salud: "necesidad", Compras: "deseo", Entretenimiento: "deseo", Mascotas: "deseo", Educación: "deseo", Ahorro: "ahorro" };
+const PAYMENT_METHODS = ["Efectivo", "Débito", "Crédito", "Transferencia", "Pago móvil"];
+const SPANISH_MONTHS = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+// Clasificaciones fijas de gasto — no se crean ni editan manualmente.
+const CLASIFICACIONES = ["Fijo", "Hormiga", "Meta", "Otro"];
+const CLASIFICACION_LABEL = { Fijo: "📋 Gasto fijo", Hormiga: "☕ Gasto hormiga", Meta: "🎯 Meta de ahorro", Otro: "🧾 Otro gasto" };
+const CLASIFICACION_BADGE_CLASS = { Fijo: "fijo", Hormiga: "hormiga", Meta: "meta", Otro: "otro" };
+
+function getNextMonthDefault(months) {
+  if (!months || !months.length) { const d = new Date(); return { monthIndex: d.getMonth(), year: d.getFullYear() }; }
+  const sorted = [...months].sort((a, b) => a.key.localeCompare(b.key));
+  const last = sorted[sorted.length - 1];
+  const [y, m] = last.key.split("-").map(Number);
+  let nm = m, ny = y;
+  if (nm === 12) { nm = 1; ny = y + 1; } else { nm = nm + 1; }
+  return { monthIndex: nm - 1, year: ny };
+}
+
+// La app inicia siempre con el mes real de hoy y sin datos — nada de ejemplo.
+const _today = new Date();
+const DEFAULT_MONTH_KEY = `${_today.getFullYear()}-${String(_today.getMonth() + 1).padStart(2, "0")}`;
+const DEFAULT_MONTH_LABEL = `${SPANISH_MONTHS[_today.getMonth()]} ${_today.getFullYear()}`;
+const MONTHS_SEED = [{ key: DEFAULT_MONTH_KEY, label: DEFAULT_MONTH_LABEL }];
+
+let _id = 1000;
+const nextId = () => (_id++).toString(36);
+
+/* ---------------------------------------------------------------------- */
+/* HELPERS / CÁLCULOS (fuente única de verdad: transactions)               */
+/* ---------------------------------------------------------------------- */
+
+const fmt = (n, moneda = "Q") => `${moneda}${(Math.round((n || 0) * 100) / 100).toLocaleString("es-GT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+function monthSummary(transactions, mesKey) {
+  const rows = transactions.filter(t => t.mes === mesKey);
+  const ingresos = rows.filter(t => t.tipo === "Ingreso").reduce((s, t) => s + t.monto, 0);
+  const gastoRows = rows.filter(t => t.tipo === "Gasto");
+  const fijoRealizado = gastoRows.filter(t => t.clasificacion === "Fijo" && t.estado === "Realizado").reduce((s, t) => s + t.monto, 0);
+  const hormiga = gastoRows.filter(t => t.clasificacion === "Hormiga").reduce((s, t) => s + t.monto, 0);
+  const otros = gastoRows.filter(t => t.clasificacion === "Otro").reduce((s, t) => s + t.monto, 0);
+  const gastosTotales = fijoRealizado + hormiga + otros;
+  const ahorros = gastoRows.filter(t => t.clasificacion === "Meta").reduce((s, t) => s + t.monto, 0);
+  const disponibleMes = ingresos - gastosTotales - ahorros;
+  const pctAhorro = ingresos > 0 ? (ahorros / ingresos) * 100 : 0;
+  const porCategoria = {};
+  gastoRows.filter(t => t.clasificacion === "Otro" || t.clasificacion === "Hormiga" || (t.clasificacion === "Fijo" && t.estado === "Realizado")).forEach(t => {
+    porCategoria[t.categoria] = (porCategoria[t.categoria] || 0) + t.monto;
+  });
+  return { ingresos, gastosTotales, ahorros, disponibleMes, pctAhorro, porCategoria, fijoRealizado, hormiga, otros };
+}
+
+// El disponible se acumula: es la suma de (ingresos - gastos - ahorro) de todos los meses hasta el seleccionado.
+function disponibleAcumulado(transactions, months, mesKey) {
+  const sorted = [...months].sort((a, b) => a.key.localeCompare(b.key));
+  const idx = sorted.findIndex(m => m.key === mesKey);
+  const upto = idx === -1 ? sorted : sorted.slice(0, idx + 1);
+  return upto.reduce((acc, m) => { const s = monthSummary(transactions, m.key); return acc + s.ingresos - s.gastosTotales - s.ahorros; }, 0);
+}
+
+// El progreso de una meta se calcula siempre a partir de los registros — nunca se guarda manualmente.
+function goalAhorrado(transactions, goalId) {
+  return transactions.filter(t => t.tipo === "Gasto" && t.clasificacion === "Meta" && t.metaId === goalId).reduce((s, t) => s + t.monto, 0);
+}
+
+/* ---------------------------------------------------------------------- */
+/* CHART.JS WRAPPER                                                         */
+/* ---------------------------------------------------------------------- */
+
+function ChartCanvas({ config, height = 200 }) {
+  const canvasRef = useRef(null);
+  const chartRef = useRef(null);
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    const ctx = canvasRef.current.getContext("2d");
+    chartRef.current = new Chart(ctx, config);
+    return () => chartRef.current && chartRef.current.destroy();
+  }, [JSON.stringify(config)]);
+  return <div style={{ position: "relative", width: "100%", height }}><canvas ref={canvasRef}></canvas></div>;
+}
+
+/* ---------------------------------------------------------------------- */
+/* SMALL UI PRIMITIVES                                                      */
+/* ---------------------------------------------------------------------- */
+
+function Card({ children, style, className }) { return <div className={`mf-card ${className || ""}`} style={style}>{children}</div>; }
+
+function ProgressBar({ pct, color = PALETTE.sage, bg = PALETTE.sageLight, height = 10 }) {
+  return (
+    <div style={{ background: bg, borderRadius: 99, height, width: "100%", overflow: "hidden" }}>
+      <div style={{ background: color, height: "100%", width: `${Math.min(100, Math.max(0, pct))}%`, borderRadius: 99, transition: "width .5s ease" }} />
+    </div>
+  );
+}
+
+function DonutMini({ pct, color, size = 88, label }) {
+  const r = 34, c = 2 * Math.PI * r;
+  return (
+    <svg width={size} height={size} viewBox="0 0 90 90">
+      <circle cx="45" cy="45" r={r} fill="none" stroke={PALETTE.sageLight} strokeWidth="10" />
+      <circle cx="45" cy="45" r={r} fill="none" stroke={color} strokeWidth="10" strokeDasharray={c} strokeDashoffset={c - (Math.min(100, Math.max(0, pct)) / 100) * c} strokeLinecap="round" transform="rotate(-90 45 45)" />
+      <text x="45" y="42" textAnchor="middle" fontSize="17" fontWeight="700" fill={PALETTE.text}>{Math.round(pct)}%</text>
+      {label && <text x="45" y="58" textAnchor="middle" fontSize="7" fill={PALETTE.textMuted}>{label}</text>}
+    </svg>
+  );
+}
+
+function Modal({ title, onClose, children }) {
+  return (
+    <div className="mf-modal-overlay" onClick={onClose}>
+      <div className="mf-modal" onClick={e => e.stopPropagation()}>
+        <div className="mf-modal-head"><h3>{title}</h3><button className="mf-icon-btn" onClick={onClose}><Icon name="X" size={18} /></button></div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, children }) { return <label className="mf-field"><span>{label}</span>{children}</label>; }
+function EmptyState({ text, small }) { return <div className={`mf-empty ${small ? "small" : ""}`}>🌱 {text}</div>; }
+
+/* ---------------------------------------------------------------------- */
+/* NAVIGATION                                                               */
+/* ---------------------------------------------------------------------- */
+
+const NAV = [
+  { key: "dashboard", label: "Dashboard", icon: "Home" },
+  { key: "registro", label: "Registro de gastos", icon: "Receipt" },
+  { key: "fijos", label: "Gastos fijos", icon: "ClipboardList" },
+  { key: "metas", label: "Metas de ahorro", icon: "Target" },
+  { key: "hormiga", label: "Gastos hormiga", icon: "Coffee" },
+  { key: "anual", label: "Resumen anual", icon: "BarChart3" },
+  { key: "config", label: "Configuración", icon: "Settings" },
+];
+
+function Sidebar({ page, setPage, open, onClose }) {
+  return (
+    <>
+      <div className={`mf-overlay ${open ? "open" : ""}`} onClick={onClose}></div>
+      <aside className={`mf-sidebar ${open ? "open" : ""}`}>
+        <div className="mf-brand">
+          <div className="mf-sidebar-close" onClick={onClose}>✕</div>
+          <div className="mf-brand-logo">🌿</div>
+          <div className="mf-brand-name">MI FINANZAS</div>
+          <div className="mf-brand-tag">Pequeños pasos,<br />grandes cambios 💚</div>
+        </div>
+        <nav className="mf-nav">
+          {NAV.map(item => (
+            <button key={item.key} className={`mf-nav-item ${page === item.key ? "active" : ""}`} onClick={() => { setPage(item.key); onClose && onClose(); }}>
+              <Icon name={item.icon} size={18} /><span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="mf-sidebar-plant">🌱</div>
+      </aside>
+    </>
+  );
+}
+
+function MonthPicker({ mesKey, setMesKey, months, setMonths, setTransactions, moneda }) {
+  const [open, setOpen] = useState(false);
+  const [showAdd, setShowAdd] = useState(false);
+  const [newMonthIdx, setNewMonthIdx] = useState(0);
+  const [newYear, setNewYear] = useState(2024);
+  const [newIngreso, setNewIngreso] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const label = months.find(m => m.key === mesKey)?.label || "Selecciona un mes";
+
+  const openAdd = () => {
+    const n = getNextMonthDefault(months);
+    setNewMonthIdx(n.monthIndex); setNewYear(n.year); setNewIngreso(""); setErrorMsg("");
+    setShowAdd(true); setOpen(false);
+  };
+
+  const submitAdd = () => {
+    const key = `${newYear}-${String(newMonthIdx + 1).padStart(2, "0")}`;
+    if (months.some(m => m.key === key)) { setErrorMsg("Ese mes ya existe en la lista."); return; }
+    const newLabel = `${SPANISH_MONTHS[newMonthIdx]} ${newYear}`;
+    setMonths(prev => [...prev, { key, label: newLabel }].sort((a, b) => a.key.localeCompare(b.key)));
+    if (newIngreso && parseFloat(newIngreso) > 0 && setTransactions) {
+      setTransactions(prev => [...prev, { id: nextId(), mes: key, fecha: `01 ${SPANISH_MONTHS[newMonthIdx]}`, tipo: "Ingreso", categoria: "Salario", descripcion: "Salario mensual", metodo: "Transferencia", monto: parseFloat(newIngreso) }]);
+    }
+    setMesKey(key);
+    setShowAdd(false);
+  };
+
+  return (
+    <div className="mf-monthpicker">
+      <div className="mf-monthpicker-eyebrow">MES SELECCIONADO</div>
+      <button className="mf-monthpicker-btn" onClick={() => setOpen(o => !o)}>
+        <Icon name="Calendar" size={16} /> <span>{label}</span> <Icon name="ChevronDown" size={16} />
+      </button>
+      {open && (
+        <div className="mf-monthpicker-list">
+          {months.map(m => (
+            <div key={m.key} className={`mf-monthpicker-opt ${m.key === mesKey ? "active" : ""}`} onClick={() => { setMesKey(m.key); setOpen(false); }}>{m.label}</div>
+          ))}
+          <div className="mf-monthpicker-opt mf-monthpicker-add" onClick={openAdd}>➕ Agregar mes</div>
+        </div>
+      )}
+      {showAdd && (
+        <Modal title="Agregar nuevo mes" onClose={() => setShowAdd(false)}>
+          <Field label="Mes">
+            <select value={newMonthIdx} onChange={e => setNewMonthIdx(parseInt(e.target.value))}>
+              {SPANISH_MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}
+            </select>
+          </Field>
+          <Field label="Año"><input type="number" value={newYear} onChange={e => setNewYear(parseInt(e.target.value) || newYear)} /></Field>
+          <Field label={`Ingreso mensual (opcional, ${moneda})`}><input type="number" value={newIngreso} onChange={e => setNewIngreso(e.target.value)} placeholder="Ej. 6500" /></Field>
+          {errorMsg && <p style={{ color: "#C4677C", fontSize: 12.5, marginTop: -6 }}>{errorMsg}</p>}
+          <button className="mf-btn-primary mf-btn-block" onClick={submitAdd}><Icon name="Check" size={16} /> Agregar mes</button>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* DASHBOARD PAGE                                                           */
+/* ---------------------------------------------------------------------- */
+
+function Dashboard({ transactions, fixedExpenses, goals, mesKey, setMesKey, moneda, presupuesto, months, setMonths, setTransactions }) {
+  const summary = useMemo(() => monthSummary(transactions, mesKey), [transactions, mesKey]);
+  const disponible = useMemo(() => disponibleAcumulado(transactions, months, mesKey), [transactions, months, mesKey]);
+  const pieData = Object.entries(summary.porCategoria).filter(([, v]) => v > 0).map(([cat, v]) => ({ name: cat, value: Math.round(v * 100) / 100 }));
+  const barData = months.map(m => { const s = monthSummary(transactions, m.key); return { mes: m.label.split(" ")[0].slice(0, 3), Ingresos: Math.round(s.ingresos), Gastos: Math.round(s.gastosTotales) }; });
+
+  const necesidades = Object.entries(summary.porCategoria).filter(([c]) => CATEGORY_TYPE[c] === "necesidad").reduce((s, [, v]) => s + v, 0);
+  const deseos = Object.entries(summary.porCategoria).filter(([c]) => CATEGORY_TYPE[c] === "deseo").reduce((s, [, v]) => s + v, 0);
+  const ahorroSlice = summary.ahorros;
+  const totalAsignado = necesidades + deseos + ahorroSlice || 1;
+  const pctNecesidades = (necesidades / totalAsignado) * 100;
+  const pctDeseos = (deseos / totalAsignado) * 100;
+  const pctAhorroSlice = (ahorroSlice / totalAsignado) * 100;
+  const pctUtilizado = presupuesto > 0 ? ((summary.gastosTotales + summary.ahorros) / presupuesto) * 100 : 0;
+
+  const monthLabel = months.find(m => m.key === mesKey)?.label.split(" ")[0] || "";
+  const pagados = fixedExpenses.filter(f => {
+    const tx = transactions.find(t => t.fixedExpenseId === f.id && t.mes === mesKey);
+    return tx && tx.estado === "Realizado";
+  }).length;
+  const pctFijosPagados = fixedExpenses.length ? (pagados / fixedExpenses.length) * 100 : 0;
+
+  const antForMonth = transactions.filter(t => t.clasificacion === "Hormiga" && t.mes === mesKey);
+  const totalAnt = antForMonth.reduce((s, a) => s + a.monto, 0);
+
+  const donutConfig = {
+    type: "doughnut",
+    data: { labels: pieData.map(d => d.name), datasets: [{ data: pieData.map(d => d.value), backgroundColor: pieData.map(d => CATEGORY_COLOR[d.name] || PALETTE.sage), borderWidth: 0 }] },
+    options: { cutout: "62%", plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmt(ctx.parsed, moneda)}` } } } },
+  };
+  const barConfig = {
+    type: "bar",
+    data: { labels: barData.map(d => d.mes), datasets: [
+      { label: "Ingresos", data: barData.map(d => d.Ingresos), backgroundColor: PALETTE.sage, borderRadius: 6 },
+      { label: "Gastos", data: barData.map(d => d.Gastos), backgroundColor: PALETTE.pinkDeep, borderRadius: 6 },
+    ] },
+    options: { plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmt(ctx.parsed.y, moneda)}` } } },
+      scales: { x: { grid: { display: false } }, y: { grid: { color: PALETTE.border }, ticks: { callback: v => `${moneda}${v / 1000}k` } } } },
+  };
+
+  return (
+    <div className="mf-page">
+      <div className="mf-dash-header">
+        <div><h1 className="mf-greeting">¡Hola! 👋</h1><p className="mf-subgreeting">Tú puedes con tus metas ✨</p></div>
+        <MonthPicker mesKey={mesKey} setMesKey={setMesKey} months={months} setMonths={setMonths} setTransactions={setTransactions} moneda={moneda} />
+        <Card className="mf-motivation" style={{ background: PALETTE.creamDeep }}>
+          <span>"No se trata de tener mucho dinero, sino de saber administrarlo bien. 💚"</span>
+          <Icon name="Leaf" size={26} color={PALETTE.sage} />
+        </Card>
+      </div>
+
+      <div className="mf-summary-grid">
+        <Card className="mf-summary-card">
+          <div className="mf-summary-icon" style={{ background: PALETTE.sageLight }}><Icon name="Wallet" size={20} color={PALETTE.sageDark} /></div>
+          <div className="mf-summary-label">INGRESOS</div>
+          <div className="mf-summary-value" style={{ color: PALETTE.sageDark }}>{fmt(summary.ingresos, moneda)}</div>
+          <div className="mf-summary-sub">Total del mes</div>
+        </Card>
+        <Card className="mf-summary-card">
+          <div className="mf-summary-icon" style={{ background: PALETTE.pink }}><Icon name="ShoppingBag" size={20} color="#9C4A5C" /></div>
+          <div className="mf-summary-label">GASTOS TOTALES</div>
+          <div className="mf-summary-value" style={{ color: "#C4677C" }}>{fmt(summary.gastosTotales, moneda)}</div>
+          <div className="mf-summary-sub">Total del mes</div>
+        </Card>
+        <Card className="mf-summary-card">
+          <div className="mf-summary-icon" style={{ background: PALETTE.yellow }}><Icon name="PiggyBank" size={20} color="#9C7A1F" /></div>
+          <div className="mf-summary-label">AHORROS</div>
+          <div className="mf-summary-value" style={{ color: "#C99A2E" }}>{fmt(summary.ahorros, moneda)}</div>
+          <div className="mf-summary-sub">Total del mes</div>
+        </Card>
+        <Card className="mf-summary-card">
+          <div className="mf-summary-icon" style={{ background: PALETTE.blue }}><Icon name="CreditCard" size={20} color="#3F6591" /></div>
+          <div className="mf-summary-label">DISPONIBLE</div>
+          <div className="mf-summary-value" style={{ color: "#5185C2" }}>{fmt(disponible, moneda)}</div>
+          <div className="mf-summary-sub">Acumulado hasta {monthLabel}</div>
+        </Card>
+        <Card className="mf-summary-card mf-summary-card-pct">
+          <DonutMini pct={summary.pctAhorro} color={PALETTE.lilacDeep} size={72} />
+          <div className="mf-summary-label" style={{ marginTop: 4 }}>% DE AHORRO</div>
+          <div className="mf-summary-sub">{summary.pctAhorro >= 20 ? "¡Buen trabajo! 💚" : "Sigue así 🌱"}</div>
+        </Card>
+      </div>
+
+      <div className="mf-charts-grid">
+        <Card className="mf-chart-card">
+          <div className="mf-card-title">DISTRIBUCIÓN DE GASTOS</div>
+          {pieData.length === 0 ? <EmptyState text="Aún no hay gastos este mes." /> : (
+            <div className="mf-donut-row">
+              <div className="mf-donut-canvas-wrap"><ChartCanvas config={donutConfig} height={190} /></div>
+              <div className="mf-donut-legend">
+                <div className="mf-donut-total">Total<br /><strong>{fmt(summary.gastosTotales, moneda)}</strong></div>
+                {[...pieData].sort((a, b) => b.value - a.value).map(d => (
+                  <div key={d.name} className="mf-legend-row">
+                    <span className="mf-legend-dot" style={{ background: CATEGORY_COLOR[d.name] }} />
+                    <span className="mf-legend-name">{CATEGORY_ICON[d.name]} {d.name}</span>
+                    <span className="mf-legend-amt">{fmt(d.value, moneda)}</span>
+                    <span className="mf-legend-pct">{Math.round((d.value / summary.gastosTotales) * 100)}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Card>
+
+        <Card className="mf-chart-card">
+          <div className="mf-card-title">INGRESOS VS GASTOS <Icon name="Sparkles" size={14} color={PALETTE.yellowDeep} /></div>
+          <ChartCanvas config={barConfig} height={210} />
+        </Card>
+
+        <Card className="mf-chart-card">
+          <div className="mf-card-title">DISTRIBUCIÓN DEL PRESUPUESTO</div>
+          <div className="mf-budget-row">
+            <DonutMini pct={pctUtilizado} color={PALETTE.sageDark} size={110} label="utilizado" />
+            <div className="mf-budget-list">
+              <div className="mf-budget-item"><span>🏠 Necesidades</span><ProgressBar pct={pctNecesidades} color={PALETTE.sage} /><span className="mf-budget-pct">{Math.round(pctNecesidades)}%</span></div>
+              <div className="mf-budget-item"><span>💗 Deseos</span><ProgressBar pct={pctDeseos} color={PALETTE.yellowDeep} /><span className="mf-budget-pct">{Math.round(pctDeseos)}%</span></div>
+              <div className="mf-budget-item"><span>🐷 Ahorro</span><ProgressBar pct={pctAhorroSlice} color={PALETTE.lilacDeep} /><span className="mf-budget-pct">{Math.round(pctAhorroSlice)}%</span></div>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <div className="mf-lower-grid">
+        <Card>
+          <div className="mf-card-title-row"><div className="mf-card-title">🎯 METAS DE AHORRO</div></div>
+          <div className="mf-goals-mini">
+            {goals.map(g => {
+              const ahorrado = goalAhorrado(transactions, g.id);
+              const pct = g.objetivo > 0 ? (ahorrado / g.objetivo) * 100 : 0;
+              return (
+                <div key={g.id} className="mf-goal-mini">
+                  <div className="mf-goal-mini-top"><span>{g.icono} {g.nombre}</span><span className="mf-goal-mini-amt">{fmt(ahorrado, moneda)} / {fmt(g.objetivo, moneda)}</span></div>
+                  <ProgressBar pct={pct} color={PALETTE.sage} />
+                  <span className="mf-goal-mini-pct">{Math.round(pct)}%</span>
+                </div>
+              );
+            })}
+            {goals.length === 0 && <EmptyState text="Aún no tienes metas." small />}
+          </div>
+        </Card>
+
+        <Card>
+          <div className="mf-card-title">📋 GASTOS FIJOS</div>
+          <table className="mf-mini-table">
+            <thead><tr><th>Gasto</th><th>Fecha</th><th>Monto</th><th>Estado</th></tr></thead>
+            <tbody>
+              {fixedExpenses.map(f => {
+                const tx = transactions.find(t => t.fixedExpenseId === f.id && t.mes === mesKey);
+                const realizado = tx && tx.estado === "Realizado";
+                const monto = tx ? tx.monto : f.monto;
+                return <tr key={f.id}><td>{f.nombre}</td><td>{String(f.dia).padStart(2, "0")} {monthLabel}</td><td>{fmt(monto, moneda)}</td><td>{realizado ? "☑" : "☐"}</td></tr>;
+              })}
+              {fixedExpenses.length === 0 && <tr><td colSpan={4}><EmptyState text="Sin gastos fijos configurados." small /></td></tr>}
+            </tbody>
+          </table>
+          <div className="mf-fixed-summary"><span>Pagados: {pagados} de {fixedExpenses.length}</span><ProgressBar pct={pctFijosPagados} /><span>{Math.round(pctFijosPagados)}%</span></div>
+        </Card>
+
+        <Card>
+          <div className="mf-card-title">☕ GASTOS HORMIGA DEL MES</div>
+          <table className="mf-mini-table">
+            <thead><tr><th>Fecha</th><th>Descripción</th><th>Monto</th></tr></thead>
+            <tbody>
+              {antForMonth.map(a => <tr key={a.id}><td>{a.fecha}</td><td>{a.descripcion}</td><td>{fmt(a.monto, moneda)}</td></tr>)}
+              {antForMonth.length === 0 && <tr><td colSpan={3}><EmptyState text="Sin registros este mes." small /></td></tr>}
+            </tbody>
+          </table>
+          <div className="mf-ant-total"><span>TOTAL GASTOS HORMIGA</span><strong>{fmt(totalAnt, moneda)}</strong></div>
+        </Card>
+      </div>
+
+      <Card className="mf-tip"><Icon name="Leaf" size={18} color={PALETTE.sageDark} /><span><strong>TIP DEL MES:</strong> Revisa tus gastos, ajusta y sigue avanzando hacia tus sueños 💚</span></Card>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* REGISTRO DE GASTOS — fuente única de todos los movimientos              */
+/* ---------------------------------------------------------------------- */
+
+function Registro({ transactions, setTransactions, mesKey, setMesKey, categorias, moneda, months, setMonths, goals }) {
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const rows = transactions.filter(t => t.mes === mesKey).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const empty = { tipo: "Gasto", clasificacion: "Otro", categoria: categorias[0] || "", metaId: "", estado: "Realizado", descripcion: "", metodo: PAYMENT_METHODS[0], monto: "", fecha: "" };
+  const [form, setForm] = useState(empty);
+
+  const openNew = () => { setForm(empty); setEditingId(null); setShowForm(true); };
+  const openEdit = (t) => {
+    setForm({
+      tipo: t.tipo, clasificacion: t.clasificacion || "Otro", categoria: t.tipo === "Ingreso" ? "Salario" : t.categoria,
+      metaId: t.metaId || "", estado: t.estado || "Realizado", descripcion: t.descripcion || "",
+      metodo: t.metodo, monto: String(t.monto), fecha: t.fecha,
+    });
+    setEditingId(t.id); setShowForm(true);
+  };
+
+  const onTipoChange = (tipo) => {
+    setForm(f => ({ ...f, tipo, categoria: tipo === "Ingreso" ? "Salario" : (categorias[0] || ""), clasificacion: "Otro" }));
+  };
+  const onClasificacionChange = (clasificacion) => {
+    setForm(f => ({
+      ...f, clasificacion,
+      categoria: clasificacion === "Meta" ? "Ahorro" : (categorias[0] || ""),
+      metaId: clasificacion === "Meta" ? (goals[0]?.id || "") : "",
+      estado: clasificacion === "Fijo" ? "Realizado" : f.estado,
+    }));
+  };
+
+  const submit = () => {
+    if (!form.monto || !form.fecha) return;
+    if (form.tipo === "Gasto" && form.clasificacion === "Meta" && !form.metaId) { alert("Selecciona una meta de ahorro (créala primero en '🎯 Metas de ahorro' si aún no existe)."); return; }
+    const categoriaFinal = form.tipo === "Ingreso" ? "Salario" : (form.clasificacion === "Meta" ? "Ahorro" : form.categoria);
+    const base = {
+      mes: mesKey, fecha: form.fecha, tipo: form.tipo,
+      clasificacion: form.tipo === "Gasto" ? form.clasificacion : undefined,
+      categoria: categoriaFinal,
+      metaId: form.tipo === "Gasto" && form.clasificacion === "Meta" ? form.metaId : undefined,
+      estado: form.tipo === "Gasto" && form.clasificacion === "Fijo" ? form.estado : undefined,
+      descripcion: form.descripcion || categoriaFinal,
+      metodo: form.metodo, monto: parseFloat(form.monto),
+    };
+    if (editingId) {
+      setTransactions(prev => prev.map(t => t.id === editingId ? { ...t, ...base } : t));
+    } else {
+      setTransactions(prev => [...prev, { id: nextId(), ...base }]);
+    }
+    setForm(empty); setEditingId(null); setShowForm(false);
+  };
+  const remove = id => setTransactions(prev => prev.filter(t => t.id !== id));
+
+  const categoriaCell = (r) => {
+    if (r.tipo === "Ingreso") return "💰 Salario";
+    if (r.clasificacion === "Meta") { const g = goals.find(g => g.id === r.metaId); return `🎯 ${g ? g.nombre : "Meta eliminada"}`; }
+    return `${CATEGORY_ICON[r.categoria] || "•"} ${r.categoria}`;
+  };
+
+  return (
+    <div className="mf-page">
+      <div className="mf-page-head">
+        <h1>🧾 Registro de gastos</h1>
+        <div className="mf-page-head-actions">
+          <MonthPicker mesKey={mesKey} setMesKey={setMesKey} months={months} setMonths={setMonths} setTransactions={setTransactions} moneda={moneda} />
+          <button className="mf-btn-primary" onClick={openNew}><Icon name="Plus" size={16} /> Agregar movimiento</button>
+        </div>
+      </div>
+      <Card>
+        <table className="mf-table">
+          <thead><tr><th>Fecha</th><th>Tipo</th><th>Clasificación</th><th>Categoría / Meta</th><th>Descripción</th><th>Método</th><th>Monto</th><th></th></tr></thead>
+          <tbody>
+            {rows.map(r => (
+              <tr key={r.id}>
+                <td>{r.fecha}</td>
+                <td><span className={`mf-badge ${r.tipo === "Ingreso" ? "in" : "out"}`}><Icon name={r.tipo === "Ingreso" ? "TrendingUp" : "TrendingDown"} size={12} /> {r.tipo}</span></td>
+                <td>
+                  {r.tipo === "Gasto" && <span className={`mf-badge ${CLASIFICACION_BADGE_CLASS[r.clasificacion] || "otro"}`}>{CLASIFICACION_LABEL[r.clasificacion] || r.clasificacion}</span>}
+                  {r.clasificacion === "Fijo" && <span className={`mf-badge ${r.estado === "Realizado" ? "realizado" : "pendiente"}`} style={{ marginLeft: 4 }}>{r.estado}</span>}
+                </td>
+                <td>{categoriaCell(r)}</td>
+                <td>{r.descripcion}</td>
+                <td>{r.metodo}</td>
+                <td className={r.tipo === "Ingreso" ? "mf-pos" : "mf-neg"}>{r.tipo === "Ingreso" ? "+" : "-"}{fmt(r.monto, moneda)}</td>
+                <td style={{ display: "flex", gap: 2 }}>
+                  <button className="mf-icon-btn" onClick={() => openEdit(r)}><Icon name="Pencil" size={14} /></button>
+                  <button className="mf-icon-btn" onClick={() => remove(r.id)}><Icon name="Trash2" size={15} /></button>
+                </td>
+              </tr>
+            ))}
+            {rows.length === 0 && <tr><td colSpan={8}><EmptyState text="No hay movimientos registrados este mes." /></td></tr>}
+          </tbody>
+        </table>
+      </Card>
+      {showForm && (
+        <Modal title={editingId ? "Editar movimiento" : "Agregar movimiento"} onClose={() => setShowForm(false)}>
+          <Field label="Tipo">
+            <select value={form.tipo} onChange={e => onTipoChange(e.target.value)}><option>Gasto</option><option>Ingreso</option></select>
+          </Field>
+          <Field label="Fecha (ej. 14 Mayo)"><input value={form.fecha} onChange={e => setForm(f => ({ ...f, fecha: e.target.value }))} placeholder="14 Mayo" /></Field>
+
+          {form.tipo === "Gasto" && (
+            <Field label="Clasificación">
+              <select value={form.clasificacion} onChange={e => onClasificacionChange(e.target.value)}>
+                {CLASIFICACIONES.map(c => <option key={c} value={c}>{CLASIFICACION_LABEL[c]}</option>)}
+              </select>
+            </Field>
+          )}
+
+          {form.tipo === "Gasto" && form.clasificacion === "Meta" && (
+            goals.length === 0 ? (
+              <p style={{ fontSize: 12.5, color: "#C4677C", marginTop: -6, marginBottom: 12 }}>Primero crea una meta en "🎯 Metas de ahorro".</p>
+            ) : (
+              <Field label="Meta de ahorro">
+                <select value={form.metaId} onChange={e => setForm(f => ({ ...f, metaId: e.target.value }))}>
+                  {goals.map(g => <option key={g.id} value={g.id}>{g.icono} {g.nombre}</option>)}
+                </select>
+              </Field>
+            )
+          )}
+
+          {form.tipo === "Gasto" && form.clasificacion === "Fijo" && (
+            <Field label="Estado del gasto fijo">
+              <select value={form.estado} onChange={e => setForm(f => ({ ...f, estado: e.target.value }))}>
+                <option value="Realizado">Realizado (sí se descuenta)</option>
+                <option value="Pendiente">Pendiente (no se descuenta aún)</option>
+              </select>
+            </Field>
+          )}
+
+          {form.tipo === "Gasto" && form.clasificacion !== "Meta" && (
+            <Field label="Categoría">
+              <select value={form.categoria} onChange={e => setForm(f => ({ ...f, categoria: e.target.value }))}>
+                {categorias.map(c => <option key={c}>{c}</option>)}
+              </select>
+            </Field>
+          )}
+
+          <Field label="Descripción"><input value={form.descripcion} onChange={e => setForm(f => ({ ...f, descripcion: e.target.value }))} placeholder="Opcional" /></Field>
+          <Field label="Método de pago">
+            <select value={form.metodo} onChange={e => setForm(f => ({ ...f, metodo: e.target.value }))}>
+              {PAYMENT_METHODS.map(m => <option key={m}>{m}</option>)}
+            </select>
+          </Field>
+          <Field label={`Monto (${moneda})`}><input type="number" value={form.monto} onChange={e => setForm(f => ({ ...f, monto: e.target.value }))} placeholder="0.00" /></Field>
+          <button className="mf-btn-primary mf-btn-block" onClick={submit}><Icon name="Check" size={16} /> {editingId ? "Guardar cambios" : "Guardar movimiento"}</button>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* GASTOS FIJOS — plantillas recurrentes; el "realizado" crea/actualiza    */
+/* un registro real en Registro de gastos.                                 */
+/* ---------------------------------------------------------------------- */
+
+function GastosFijos({ fixedExpenses, setFixedExpenses, transactions, setTransactions, mesKey, setMesKey, categorias, moneda, months, setMonths }) {
+  const [showForm, setShowForm] = useState(false);
+  const empty = { nombre: "", dia: "", monto: "", categoria: categorias[0] || "" };
+  const [form, setForm] = useState(empty);
+  const monthLabel = months.find(m => m.key === mesKey)?.label.split(" ")[0] || "";
+
+  const toggle = (fe) => {
+    const existing = transactions.find(t => t.fixedExpenseId === fe.id && t.mes === mesKey);
+    if (existing) {
+      setTransactions(prev => prev.map(t => t.id === existing.id ? { ...t, estado: t.estado === "Realizado" ? "Pendiente" : "Realizado" } : t));
+    } else {
+      setTransactions(prev => [...prev, {
+        id: nextId(), mes: mesKey, fecha: `${String(fe.dia).padStart(2, "0")} ${monthLabel}`, tipo: "Gasto",
+        clasificacion: "Fijo", estado: "Realizado", categoria: fe.categoria, descripcion: fe.nombre,
+        metodo: "Transferencia", monto: fe.monto, fixedExpenseId: fe.id,
+      }]);
+    }
+  };
+  const remove = id => setFixedExpenses(prev => prev.filter(f => f.id !== id));
+  const submit = () => {
+    if (!form.nombre || !form.monto || !form.dia) return;
+    setFixedExpenses(prev => [...prev, { id: nextId(), nombre: form.nombre, dia: parseInt(form.dia), monto: parseFloat(form.monto), categoria: form.categoria }]);
+    setForm(empty); setShowForm(false);
+  };
+
+  const pagados = fixedExpenses.filter(f => { const tx = transactions.find(t => t.fixedExpenseId === f.id && t.mes === mesKey); return tx && tx.estado === "Realizado"; }).length;
+  const pct = fixedExpenses.length ? (pagados / fixedExpenses.length) * 100 : 0;
+
+  return (
+    <div className="mf-page">
+      <div className="mf-page-head">
+        <h1>📋 Gastos fijos</h1>
+        <div className="mf-page-head-actions">
+          <MonthPicker mesKey={mesKey} setMesKey={setMesKey} months={months} setMonths={setMonths} setTransactions={setTransactions} moneda={moneda} />
+          <button className="mf-btn-primary" onClick={() => setShowForm(true)}><Icon name="Plus" size={16} /> Agregar gasto fijo</button>
+        </div>
+      </div>
+      <Card>
+        <table className="mf-table">
+          <thead><tr><th>Gasto</th><th>Categoría</th><th>Fecha de pago</th><th>Monto</th><th>Estado ({monthLabel})</th><th></th></tr></thead>
+          <tbody>
+            {fixedExpenses.map(f => {
+              const tx = transactions.find(t => t.fixedExpenseId === f.id && t.mes === mesKey);
+              const realizado = tx && tx.estado === "Realizado";
+              const monto = tx ? tx.monto : f.monto;
+              return (
+                <tr key={f.id}>
+                  <td>{f.nombre}</td><td>{CATEGORY_ICON[f.categoria]} {f.categoria}</td><td>{String(f.dia).padStart(2, "0")} {monthLabel}</td><td>{fmt(monto, moneda)}</td>
+                  <td><button className="mf-checkbox" onClick={() => toggle(f)}>{realizado ? "☑" : "☐"}</button> <span className={`mf-badge ${realizado ? "realizado" : "pendiente"}`}>{realizado ? "Realizado" : "Pendiente"}</span></td>
+                  <td><button className="mf-icon-btn" onClick={() => remove(f.id)}><Icon name="Trash2" size={15} /></button></td>
+                </tr>
+              );
+            })}
+            {fixedExpenses.length === 0 && <tr><td colSpan={6}><EmptyState text="Aún no tienes gastos fijos configurados." /></td></tr>}
+          </tbody>
+        </table>
+        <div className="mf-fixed-summary" style={{ marginTop: 16 }}><span>Pagados: {pagados} de {fixedExpenses.length}</span><ProgressBar pct={pct} /><span>{Math.round(pct)}%</span></div>
+        <p className="mf-drive-note" style={{ marginTop: 10 }}>Marcar "Realizado" registra el gasto en tu Registro de gastos y lo descuenta del disponible. Si está "Pendiente" no afecta tus cálculos.</p>
+      </Card>
+      {showForm && (
+        <Modal title="Agregar gasto fijo" onClose={() => setShowForm(false)}>
+          <Field label="Nombre"><input value={form.nombre} onChange={e => setForm(f => ({ ...f, nombre: e.target.value }))} placeholder="Ej. Netflix" /></Field>
+          <Field label="Día de pago (1-31)"><input type="number" value={form.dia} onChange={e => setForm(f => ({ ...f, dia: e.target.value }))} placeholder="15" /></Field>
+          <Field label="Categoría"><select value={form.categoria} onChange={e => setForm(f => ({ ...f, categoria: e.target.value }))}>{categorias.map(c => <option key={c}>{c}</option>)}</select></Field>
+          <Field label={`Monto (${moneda})`}><input type="number" value={form.monto} onChange={e => setForm(f => ({ ...f, monto: e.target.value }))} placeholder="0.00" /></Field>
+          <button className="mf-btn-primary mf-btn-block" onClick={submit}><Icon name="Check" size={16} /> Guardar</button>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* METAS DE AHORRO — el progreso se calcula solo, nunca se edita a mano    */
+/* ---------------------------------------------------------------------- */
+
+function Metas({ goals, setGoals, moneda, transactions }) {
+  const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const empty = { nombre: "", icono: "🎯", objetivo: "", fecha: "" };
+  const [form, setForm] = useState(empty);
+  const openNew = () => { setForm(empty); setEditing(null); setShowForm(true); };
+  const openEdit = g => { setForm({ nombre: g.nombre, icono: g.icono, objetivo: g.objetivo, fecha: g.fecha }); setEditing(g.id); setShowForm(true); };
+  const remove = id => { if (window.confirm("¿Eliminar esta meta? Los registros ya guardados en Registro de gastos no se borran, pero dejarán de estar vinculados a una meta.")) setGoals(prev => prev.filter(g => g.id !== id)); };
+  const submit = () => {
+    if (!form.nombre || !form.objetivo) return;
+    if (editing) setGoals(prev => prev.map(g => g.id === editing ? { ...g, nombre: form.nombre, icono: form.icono || "🎯", objetivo: parseFloat(form.objetivo), fecha: form.fecha } : g));
+    else setGoals(prev => [...prev, { id: nextId(), nombre: form.nombre, icono: form.icono || "🎯", objetivo: parseFloat(form.objetivo), fecha: form.fecha }]);
+    setShowForm(false);
+  };
+
+  return (
+    <div className="mf-page">
+      <div className="mf-page-head"><h1>🎯 Metas de ahorro</h1><button className="mf-btn-primary" onClick={openNew}><Icon name="Plus" size={16} /> Agregar meta</button></div>
+      <p className="mf-config-note" style={{ marginTop: -8 }}>El progreso se calcula automáticamente sumando los registros de tipo "🎯 Meta de ahorro" en Registro de gastos — no se edita aquí manualmente.</p>
+      <div className="mf-goals-grid">
+        {goals.map(g => {
+          const ahorrado = goalAhorrado(transactions, g.id);
+          const restante = Math.max(0, g.objetivo - ahorrado);
+          const pct = g.objetivo > 0 ? (ahorrado / g.objetivo) * 100 : 0;
+          return (
+            <Card key={g.id} className="mf-goal-card">
+              <div className="mf-goal-card-head">
+                <div className="mf-goal-card-title"><span className="mf-goal-icon">{g.icono}</span>{g.nombre}</div>
+                <div className="mf-goal-card-actions">
+                  <button className="mf-icon-btn" onClick={() => openEdit(g)}><Icon name="Pencil" size={14} /></button>
+                  <button className="mf-icon-btn" onClick={() => remove(g.id)}><Icon name="Trash2" size={14} /></button>
+                </div>
+              </div>
+              <div className="mf-goal-amounts">{fmt(ahorrado, moneda)} <span>/ {fmt(g.objetivo, moneda)}</span></div>
+              <ProgressBar pct={pct} color={pct >= 100 ? PALETTE.sageDark : PALETTE.sage} height={12} />
+              <div className="mf-goal-footer"><span>{Math.round(pct)}% · Restante: {fmt(restante, moneda)}</span>{g.fecha && <span>📅 {g.fecha}</span>}</div>
+            </Card>
+          );
+        })}
+        {goals.length === 0 && <EmptyState text="Aún no tienes metas. ¡Agrega la primera!" />}
+      </div>
+      {showForm && (
+        <Modal title={editing ? "Editar meta" : "Agregar meta"} onClose={() => setShowForm(false)}>
+          <Field label="Nombre de la meta"><input value={form.nombre} onChange={e => setForm(f => ({ ...f, nombre: e.target.value }))} placeholder="Ej. Viaje a la playa" /></Field>
+          <Field label="Icono (emoji)"><input value={form.icono} onChange={e => setForm(f => ({ ...f, icono: e.target.value }))} placeholder="🏝" /></Field>
+          <Field label={`Monto objetivo (${moneda})`}><input type="number" value={form.objetivo} onChange={e => setForm(f => ({ ...f, objetivo: e.target.value }))} placeholder="2000" /></Field>
+          <Field label="Fecha límite (opcional)"><input value={form.fecha} onChange={e => setForm(f => ({ ...f, fecha: e.target.value }))} placeholder="31 Dic 2024" /></Field>
+          <p className="mf-config-note">El monto ahorrado se calculará solo a partir de tus registros — no se ingresa aquí.</p>
+          <button className="mf-btn-primary mf-btn-block" onClick={submit}><Icon name="Check" size={16} /> Guardar meta</button>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* GASTOS HORMIGA — filtra/crea registros con clasificación "Hormiga"      */
+/* ---------------------------------------------------------------------- */
+
+function GastosHormiga({ transactions, setTransactions, mesKey, setMesKey, categorias, moneda, months, setMonths }) {
+  const [showForm, setShowForm] = useState(false);
+  const empty = { fecha: "", descripcion: "", categoria: categorias[0] || "", monto: "" };
+  const [form, setForm] = useState(empty);
+  const rows = transactions.filter(t => t.clasificacion === "Hormiga" && t.mes === mesKey);
+  const total = rows.reduce((s, a) => s + a.monto, 0);
+  const remove = id => setTransactions(prev => prev.filter(t => t.id !== id));
+  const submit = () => {
+    if (!form.fecha || !form.monto) return;
+    setTransactions(prev => [...prev, { id: nextId(), mes: mesKey, fecha: form.fecha, tipo: "Gasto", clasificacion: "Hormiga", categoria: form.categoria, descripcion: form.descripcion, metodo: "Efectivo", monto: parseFloat(form.monto) }]);
+    setForm(empty); setShowForm(false);
+  };
+
+  return (
+    <div className="mf-page">
+      <div className="mf-page-head">
+        <h1>☕ Gastos hormiga</h1>
+        <div className="mf-page-head-actions">
+          <MonthPicker mesKey={mesKey} setMesKey={setMesKey} months={months} setMonths={setMonths} setTransactions={setTransactions} moneda={moneda} />
+          <button className="mf-btn-primary" onClick={() => setShowForm(true)}><Icon name="Plus" size={16} /> Registrar gasto</button>
+        </div>
+      </div>
+      <Card>
+        <table className="mf-table">
+          <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Monto</th><th></th></tr></thead>
+          <tbody>
+            {rows.map(a => (
+              <tr key={a.id}><td>{a.fecha}</td><td>{a.descripcion}</td><td>{CATEGORY_ICON[a.categoria]} {a.categoria}</td><td>{fmt(a.monto, moneda)}</td>
+                <td><button className="mf-icon-btn" onClick={() => remove(a.id)}><Icon name="Trash2" size={15} /></button></td></tr>
+            ))}
+            {rows.length === 0 && <tr><td colSpan={5}><EmptyState text="Sin gastos hormiga este mes." /></td></tr>}
+          </tbody>
+        </table>
+        <div className="mf-ant-total" style={{ marginTop: 16 }}><span>TOTAL GASTOS HORMIGA</span><strong>{fmt(total, moneda)}</strong></div>
+      </Card>
+      {showForm && (
+        <Modal title="Registrar gasto hormiga" onClose={() => setShowForm(false)}>
+          <Field label="Fecha (ej. 14 Mayo)"><input value={form.fecha} onChange={e => setForm(f => ({ ...f, fecha: e.target.value }))} placeholder="14 Mayo" /></Field>
+          <Field label="Descripción"><input value={form.descripcion} onChange={e => setForm(f => ({ ...f, descripcion: e.target.value }))} placeholder="Café" /></Field>
+          <Field label="Categoría"><select value={form.categoria} onChange={e => setForm(f => ({ ...f, categoria: e.target.value }))}>{categorias.map(c => <option key={c}>{c}</option>)}</select></Field>
+          <Field label={`Monto (${moneda})`}><input type="number" value={form.monto} onChange={e => setForm(f => ({ ...f, monto: e.target.value }))} placeholder="15.00" /></Field>
+          <button className="mf-btn-primary mf-btn-block" onClick={submit}><Icon name="Check" size={16} /> Guardar</button>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* RESUMEN ANUAL                                                            */
+/* ---------------------------------------------------------------------- */
+
+function ResumenAnual({ transactions, moneda, months }) {
+  const sortedMonths = [...months].sort((a, b) => a.key.localeCompare(b.key));
+  const data = sortedMonths.map(m => {
+    const s = monthSummary(transactions, m.key);
+    const acumulado = disponibleAcumulado(transactions, months, m.key);
+    return { mes: m.label.split(" ")[0].slice(0, 3), Ingresos: Math.round(s.ingresos), Gastos: Math.round(s.gastosTotales), Ahorros: Math.round(s.ahorros), Acumulado: Math.round(acumulado) };
+  });
+  const totalIngresos = data.reduce((s, d) => s + d.Ingresos, 0);
+  const totalGastos = data.reduce((s, d) => s + d.Gastos, 0);
+  const totalAhorros = data.reduce((s, d) => s + d.Ahorros, 0);
+  const pctAhorroProm = totalIngresos > 0 ? (totalAhorros / totalIngresos) * 100 : 0;
+  const disponibleFinal = data.length ? data[data.length - 1].Acumulado : 0;
+
+  const lineConfig = {
+    type: "line",
+    data: { labels: data.map(d => d.mes), datasets: [
+      { label: "Ingresos", data: data.map(d => d.Ingresos), borderColor: PALETTE.sage, backgroundColor: PALETTE.sage, tension: 0.3, pointRadius: 4 },
+      { label: "Gastos", data: data.map(d => d.Gastos), borderColor: PALETTE.pinkDeep, backgroundColor: PALETTE.pinkDeep, tension: 0.3, pointRadius: 4 },
+      { label: "Ahorros", data: data.map(d => d.Ahorros), borderColor: PALETTE.lilacDeep, backgroundColor: PALETTE.lilacDeep, tension: 0.3, pointRadius: 4 },
+      { label: "Disponible acumulado", data: data.map(d => d.Acumulado), borderColor: PALETTE.blueDeep, backgroundColor: PALETTE.blueDeep, tension: 0.3, pointRadius: 4, borderDash: [5, 4] },
+    ] },
+    options: { plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmt(ctx.parsed.y, moneda)}` } } },
+      scales: { x: { grid: { display: false } }, y: { grid: { color: PALETTE.border }, ticks: { callback: v => `${moneda}${v / 1000}k` } } } },
+  };
+
+  return (
+    <div className="mf-page">
+      <div className="mf-page-head"><h1>📊 Resumen anual</h1></div>
+      {data.length === 0 ? <EmptyState text="Todavía no hay meses con datos." /> : (
+        <>
+          <div className="mf-summary-grid" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
+            <Card className="mf-summary-card"><div className="mf-summary-label">INGRESOS ACUMULADOS</div><div className="mf-summary-value" style={{ color: PALETTE.sageDark }}>{fmt(totalIngresos, moneda)}</div></Card>
+            <Card className="mf-summary-card"><div className="mf-summary-label">GASTOS ACUMULADOS</div><div className="mf-summary-value" style={{ color: "#C4677C" }}>{fmt(totalGastos, moneda)}</div></Card>
+            <Card className="mf-summary-card"><div className="mf-summary-label">AHORRO ACUMULADO</div><div className="mf-summary-value" style={{ color: "#C99A2E" }}>{fmt(totalAhorros, moneda)}</div></Card>
+            <Card className="mf-summary-card"><div className="mf-summary-label">DISPONIBLE ACTUAL</div><div className="mf-summary-value" style={{ color: "#5185C2" }}>{fmt(disponibleFinal, moneda)}</div></Card>
+          </div>
+          <Card className="mf-chart-card">
+            <div className="mf-card-title">EVOLUCIÓN MENSUAL</div>
+            <ChartCanvas config={lineConfig} height={280} />
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* RESPALDO EN GOOGLE DRIVE                                                 */
+/* ---------------------------------------------------------------------- */
+
+const DRIVE_FOLDER_NAME = "Mi Finanzas - Respaldos";
+const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+
+async function driveFetch(url, token, options = {}) {
+  const res = await fetch(url, { ...options, headers: { Authorization: `Bearer ${token}`, ...(options.headers || {}) } });
+  if (!res.ok) { const t = await res.text().catch(() => ""); throw new Error(`Drive API ${res.status}: ${t}`); }
+  return res;
+}
+
+async function driveFindOrCreateFolder(token) {
+  const q = encodeURIComponent(`mimeType='application/vnd.google-apps.folder' and name='${DRIVE_FOLDER_NAME}' and trashed=false`);
+  const listRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, token);
+  const listData = await listRes.json();
+  if (listData.files && listData.files.length) return listData.files[0].id;
+  const createRes = await driveFetch("https://www.googleapis.com/drive/v3/files", token, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: DRIVE_FOLDER_NAME, mimeType: "application/vnd.google-apps.folder" }),
+  });
+  const createData = await createRes.json();
+  return createData.id;
+}
+
+async function driveSaveBackup(token, folderId, dataObj) {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}h${pad(now.getMinutes())}`;
+  const filename = `MiFinanzas_${stamp}.json`;
+  const metadata = { name: filename, parents: [folderId], mimeType: "application/json" };
+  const boundary = "mf_" + Math.random().toString(36).slice(2);
+  const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(dataObj)}\r\n--${boundary}--`;
+  await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", token, {
+    method: "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body,
+  });
+  return filename;
+}
+
+async function driveListBackups(token, folderId) {
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
+  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime desc&fields=files(id,name,createdTime)`, token);
+  const data = await res.json();
+  return data.files || [];
+}
+
+async function driveDownloadBackup(token, fileId) {
+  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, token);
+  return res.json();
+}
+
+async function driveDeleteBackup(token, fileId) {
+  await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, token, { method: "DELETE" });
+}
+
+function useDriveAuth(clientId) {
+  const [token, setToken] = useState(() => { try { return sessionStorage.getItem("mf_drive_token") || null; } catch (e) { return null; } });
+  const [email, setEmail] = useState(() => { try { return sessionStorage.getItem("mf_drive_email") || null; } catch (e) { return null; } });
+  const tokenClientRef = useRef(null);
+
+  useEffect(() => {
+    if (!clientId) return;
+    let cancelled = false;
+    function init() {
+      if (cancelled || !(window.google && window.google.accounts && window.google.accounts.oauth2)) return;
+      tokenClientRef.current = window.google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: DRIVE_SCOPE,
+        callback: (resp) => {
+          if (resp && resp.access_token) {
+            setToken(resp.access_token);
+            try { sessionStorage.setItem("mf_drive_token", resp.access_token); } catch (e) {}
+            fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: `Bearer ${resp.access_token}` } })
+              .then(r => r.json()).then(u => { setEmail(u.email || ""); try { sessionStorage.setItem("mf_drive_email", u.email || ""); } catch (e) {} })
+              .catch(() => {});
+          }
+        },
+      });
+    }
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) init();
+    else { const iv = setInterval(() => { if (window.google?.accounts?.oauth2) { init(); clearInterval(iv); } }, 300); return () => { cancelled = true; clearInterval(iv); }; }
+  }, [clientId]);
+
+  const signIn = () => {
+    if (tokenClientRef.current) tokenClientRef.current.requestAccessToken({ prompt: "consent" });
+    else alert("Google todavía no ha cargado, o falta el Client ID. Espera unos segundos e inténtalo de nuevo.");
+  };
+  const signOut = () => {
+    if (token && window.google?.accounts?.oauth2?.revoke) window.google.accounts.oauth2.revoke(token, () => {});
+    setToken(null); setEmail(null);
+    try { sessionStorage.removeItem("mf_drive_token"); sessionStorage.removeItem("mf_drive_email"); } catch (e) {}
+  };
+  return { token, email, signIn, signOut };
+}
+
+function RespaldoNube({ getSnapshot, applySnapshot, googleClientId, setGoogleClientId }) {
+  const { token, email, signIn, signOut } = useDriveAuth(googleClientId);
+  const [clientIdInput, setClientIdInput] = useState(googleClientId);
+  const [busy, setBusy] = useState(false);
+  const [showList, setShowList] = useState(false);
+  const [backups, setBackups] = useState([]);
+  const [folderId, setFolderId] = useState(null);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const saveClientId = () => setGoogleClientId(clientIdInput.trim());
+
+  const ensureFolder = async () => {
+    if (folderId) return folderId;
+    const id = await driveFindOrCreateFolder(token);
+    setFolderId(id);
+    return id;
+  };
+
+  const handleSave = async () => {
+    setBusy(true); setErrorMsg("");
+    try {
+      const id = await ensureFolder();
+      const name = await driveSaveBackup(token, id, getSnapshot());
+      alert(`✔️ Copia guardada en Google Drive como "${name}", dentro de la carpeta "${DRIVE_FOLDER_NAME}".`);
+    } catch (e) {
+      setErrorMsg("No se pudo guardar la copia. Verifica tu conexión o vuelve a iniciar sesión.");
+    } finally { setBusy(false); }
+  };
+
+  const openList = async () => {
+    setShowList(true); setBusy(true); setErrorMsg("");
+    try {
+      const id = await ensureFolder();
+      const files = await driveListBackups(token, id);
+      setBackups(files);
+    } catch (e) {
+      setErrorMsg("No se pudieron cargar tus copias de respaldo.");
+    } finally { setBusy(false); }
+  };
+
+  const handleRestore = async (file) => {
+    if (!window.confirm(`¿Restaurar "${file.name}"? Esto reemplazará los datos que tienes abiertos ahora mismo.`)) return;
+    setBusy(true); setErrorMsg("");
+    try {
+      const data = await driveDownloadBackup(token, file.id);
+      applySnapshot(data);
+      setShowList(false);
+      alert("✔️ Datos restaurados.");
+    } catch (e) {
+      setErrorMsg("No se pudo restaurar esa copia.");
+    } finally { setBusy(false); }
+  };
+
+  const handleDelete = async (file) => {
+    if (!window.confirm(`¿Eliminar la copia "${file.name}" de Google Drive?`)) return;
+    setBusy(true);
+    try {
+      await driveDeleteBackup(token, file.id);
+      setBackups(prev => prev.filter(f => f.id !== file.id));
+    } catch (e) { setErrorMsg("No se pudo eliminar esa copia."); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <Card>
+      <div className="mf-card-title">☁️ Copias de respaldo en Google Drive</div>
+      <p className="mf-config-note">Inicia sesión con tu cuenta de Google para guardar y recuperar tu historial desde tu propio Drive. Cada persona que use esta plantilla inicia sesión con su propia cuenta, así que los datos nunca se mezclan entre usuarios.</p>
+
+      {!googleClientId && (
+        <>
+          <Field label="Google Client ID">
+            <input value={clientIdInput} onChange={e => setClientIdInput(e.target.value)} placeholder="xxxxxxxx.apps.googleusercontent.com" />
+          </Field>
+          <button className="mf-btn-primary mf-btn-block" onClick={saveClientId}>Guardar Client ID</button>
+          <p className="mf-drive-note">
+            Este botón necesita un <strong>Client ID de Google Cloud</strong> propio (es gratis) y que la app esté publicada en una dirección web real (no funciona abriendo el archivo directamente desde tu computadora). Pídele a quien administre la plantilla las instrucciones para crearlo.
+          </p>
+        </>
+      )}
+
+      {googleClientId && !email && (
+        <>
+          <button className="mf-btn-secondary" onClick={signIn}>🔐 Iniciar sesión con Google</button>
+          <p className="mf-drive-note">Client ID configurado. Si el botón no abre la ventana de Google, recarga la página y verifica que estés viendo esta app desde su dirección web publicada.</p>
+          <button className="mf-icon-btn" style={{ fontSize: 11, marginTop: 4 }} onClick={() => setGoogleClientId("")}>Cambiar Client ID</button>
+        </>
+      )}
+
+      {googleClientId && email && (
+        <>
+          <div className="mf-drive-user">
+            <span>🟢 {email}</span>
+            <button onClick={signOut}>Cerrar sesión</button>
+          </div>
+          <button className="mf-btn-primary mf-btn-block" onClick={handleSave} disabled={busy}>☁️ Guardar copia en Google Drive</button>
+          <button className="mf-btn-secondary" style={{ marginTop: 8 }} onClick={openList} disabled={busy}>📂 Copias de respaldo</button>
+        </>
+      )}
+
+      {errorMsg && <p style={{ color: "#C4677C", fontSize: 12, marginTop: 8 }}>{errorMsg}</p>}
+
+      {showList && (
+        <Modal title="📂 Copias de respaldo en Drive" onClose={() => setShowList(false)}>
+          {busy && <p className="mf-config-note">Cargando…</p>}
+          {!busy && backups.length === 0 && <EmptyState text="Todavía no tienes copias guardadas." />}
+          {!busy && backups.length > 0 && (
+            <div className="mf-backup-list">
+              {backups.map(f => (
+                <div key={f.id} className="mf-backup-row">
+                  <span>{f.name}</span>
+                  <div className="mf-backup-row-actions">
+                    <button className="mf-backup-restore" onClick={() => handleRestore(f)}>Restaurar</button>
+                    <button className="mf-backup-delete" onClick={() => handleDelete(f)}>✕</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Modal>
+      )}
+    </Card>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* EXPORTAR / IMPORTAR EXCEL                                               */
+/* ---------------------------------------------------------------------- */
+
+function exportToExcel({ months, transactions, fixedExpenses, goals, moneda }) {
+  if (typeof XLSX === "undefined") { alert("El módulo de Excel no cargó (revisa tu conexión a internet) e intenta de nuevo."); return; }
+  const wb = XLSX.utils.book_new();
+
+  const mesesRows = months.map(m => ({ Clave: m.key, Etiqueta: m.label }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mesesRows), "Meses");
+
+  const movRows = transactions.map(t => {
+    const goal = t.metaId ? goals.find(g => g.id === t.metaId) : null;
+    return {
+      Fecha: t.fecha, MesClave: t.mes, Mes: months.find(m => m.key === t.mes)?.label || t.mes, Tipo: t.tipo,
+      Clasificación: t.clasificacion || "", Categoría: t.categoria, MetaId: t.metaId || "", Meta: goal ? goal.nombre : "",
+      GastoFijoId: t.fixedExpenseId || "", Descripción: t.descripcion, "Método de pago": t.metodo, Monto: t.monto, Estado: t.estado || "",
+    };
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(movRows), "Movimientos");
+
+  const fxRows = fixedExpenses.map(f => ({ Id: f.id, Nombre: f.nombre, Categoría: f.categoria, "Día de pago": f.dia, Monto: f.monto }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fxRows), "Gastos Fijos");
+
+  const mtRows = goals.map(g => {
+    const ahorrado = goalAhorrado(transactions, g.id);
+    return { Id: g.id, Nombre: g.nombre, Icono: g.icono, Objetivo: g.objetivo, Ahorrado: Math.round(ahorrado * 100) / 100, Restante: Math.round(Math.max(0, g.objetivo - ahorrado) * 100) / 100, "% Completado": g.objetivo > 0 ? Math.round((ahorrado / g.objetivo) * 100) + "%" : "0%", "Fecha límite": g.fecha || "" };
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mtRows), "Metas de Ahorro");
+
+  const sortedMonths = [...months].sort((a, b) => a.key.localeCompare(b.key));
+  const rsRows = sortedMonths.map(m => {
+    const s = monthSummary(transactions, m.key);
+    const acumulado = disponibleAcumulado(transactions, months, m.key);
+    return { Mes: m.label, Ingresos: Math.round(s.ingresos * 100) / 100, Gastos: Math.round(s.gastosTotales * 100) / 100, Ahorros: Math.round(s.ahorros * 100) / 100, "Disponible del mes": Math.round(s.disponibleMes * 100) / 100, "Disponible acumulado": Math.round(acumulado * 100) / 100, "% Ahorro": Math.round(s.pctAhorro * 10) / 10 + "%" };
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rsRows), "Resumen Mensual");
+
+  const today = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `MiFinanzas_Respaldo_${today}.xlsx`);
+}
+
+function importFromExcel(file, applySnapshot, onDone) {
+  if (typeof XLSX === "undefined") { alert("El módulo de Excel no cargó (revisa tu conexión a internet) e intenta de nuevo."); return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: "array" });
+      const sheetJson = (name) => wb.Sheets[name] ? XLSX.utils.sheet_to_json(wb.Sheets[name]) : [];
+      const mesesSheet = sheetJson("Meses");
+      const movSheet = sheetJson("Movimientos");
+      const fxSheet = sheetJson("Gastos Fijos");
+      const goalsSheet = sheetJson("Metas de Ahorro");
+
+      const months = mesesSheet.map(r => ({ key: String(r["Clave"]), label: String(r["Etiqueta"]) })).filter(m => m.key && m.label);
+      const fixedExpenses = fxSheet.map(r => ({ id: String(r["Id"] || nextId()), nombre: String(r["Nombre"] || ""), categoria: String(r["Categoría"] || "Otro"), dia: parseInt(r["Día de pago"]) || 1, monto: parseFloat(r["Monto"]) || 0 }));
+      const goals = goalsSheet.map(r => ({ id: String(r["Id"] || nextId()), nombre: String(r["Nombre"] || ""), icono: String(r["Icono"] || "🎯"), objetivo: parseFloat(r["Objetivo"]) || 0, fecha: String(r["Fecha límite"] || "") }));
+      const transactions = movSheet.map(r => ({
+        id: nextId(), mes: String(r["MesClave"] || ""), fecha: String(r["Fecha"] || ""), tipo: String(r["Tipo"] || "Gasto"),
+        clasificacion: r["Clasificación"] ? String(r["Clasificación"]) : undefined,
+        categoria: String(r["Categoría"] || ""),
+        metaId: r["MetaId"] ? String(r["MetaId"]) : undefined,
+        fixedExpenseId: r["GastoFijoId"] ? String(r["GastoFijoId"]) : undefined,
+        descripcion: String(r["Descripción"] || ""), metodo: String(r["Método de pago"] || ""),
+        monto: parseFloat(r["Monto"]) || 0, estado: r["Estado"] ? String(r["Estado"]) : undefined,
+      })).filter(t => t.mes);
+
+      if (!months.length && !transactions.length) { alert("No se encontraron datos reconocibles en ese archivo."); return; }
+      applySnapshot({ months: months.length ? months : undefined, transactions, fixedExpenses, goals });
+      alert("✔️ Datos importados correctamente. El Dashboard, las metas y los disponibles se recalcularon solos.");
+    } catch (err) {
+      alert("No se pudo leer ese archivo. Asegúrate de que sea un respaldo exportado desde Mi Finanzas.");
+    } finally {
+      if (onDone) onDone();
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/* ---------------------------------------------------------------------- */
+/* CONFIGURACIÓN                                                            */
+/* ---------------------------------------------------------------------- */
+
+function Configuracion({ categorias, setCategorias, metodos, setMetodos, presupuesto, setPresupuesto, moneda, setMoneda, onExport, onImport, onReset, getSnapshot, applySnapshot, googleClientId, setGoogleClientId }) {
+  const [newCat, setNewCat] = useState("");
+  const [newMet, setNewMet] = useState("");
+  const fileInputRef = useRef(null);
+  const addCat = () => { if (newCat.trim()) { setCategorias(prev => [...prev, newCat.trim()]); setNewCat(""); } };
+  const removeCat = c => setCategorias(prev => prev.filter(x => x !== c));
+  const addMet = () => { if (newMet.trim()) { setMetodos(prev => [...prev, newMet.trim()]); setNewMet(""); } };
+  const removeMet = m => setMetodos(prev => prev.filter(x => x !== m));
+  const handleFile = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) onImport(file);
+    e.target.value = "";
+  };
+
+  return (
+    <div className="mf-page">
+      <div className="mf-page-head"><h1>⚙️ Configuración</h1></div>
+      <div className="mf-config-grid">
+        <Card>
+          <div className="mf-card-title">💾 Respaldo de tu historial</div>
+          <p className="mf-config-note">Tus datos se guardan automáticamente en este navegador. Descarga o importa un respaldo en Excel cuando quieras.</p>
+          <button className="mf-btn-primary mf-btn-block" onClick={onExport} style={{ marginTop: 10 }}>⬇️ Descargar respaldo en Excel</button>
+          <label className="mf-btn-secondary mf-file-btn" style={{ marginTop: 8 }}>
+            <Icon name="Upload" size={14} /> Importar datos desde Excel
+            <input ref={fileInputRef} type="file" accept=".xlsx,.xls" onChange={handleFile} />
+          </label>
+          <button className="mf-btn-primary mf-btn-block" onClick={onReset} style={{ marginTop: 8, background: PALETTE.pinkDeep }}>🗑️ Borrar todos los datos</button>
+        </Card>
+        <RespaldoNube getSnapshot={getSnapshot} applySnapshot={applySnapshot} googleClientId={googleClientId} setGoogleClientId={setGoogleClientId} />
+        <Card>
+          <div className="mf-card-title">Categorías</div>
+          <div className="mf-chip-list">{categorias.map(c => <span key={c} className="mf-chip">{CATEGORY_ICON[c] || "•"} {c} <span className="mf-chip-x" onClick={() => removeCat(c)}>✕</span></span>)}</div>
+          <div className="mf-add-row"><input value={newCat} onChange={e => setNewCat(e.target.value)} placeholder="Nueva categoría" /><button className="mf-btn-primary" onClick={addCat}><Icon name="Plus" size={15} /></button></div>
+        </Card>
+        <Card>
+          <div className="mf-card-title">Métodos de pago</div>
+          <div className="mf-chip-list">{metodos.map(m => <span key={m} className="mf-chip">{m} <span className="mf-chip-x" onClick={() => removeMet(m)}>✕</span></span>)}</div>
+          <div className="mf-add-row"><input value={newMet} onChange={e => setNewMet(e.target.value)} placeholder="Nuevo método" /><button className="mf-btn-primary" onClick={addMet}><Icon name="Plus" size={15} /></button></div>
+        </Card>
+        <Card>
+          <div className="mf-card-title">Presupuesto mensual</div>
+          <Field label={`Monto (${moneda})`}><input type="number" value={presupuesto} onChange={e => setPresupuesto(parseFloat(e.target.value) || 0)} /></Field>
+        </Card>
+        <Card>
+          <div className="mf-card-title">Moneda</div>
+          <Field label="Símbolo de moneda"><select value={moneda} onChange={e => setMoneda(e.target.value)}><option value="Q">Q — Quetzal</option><option value="$">$ — Dólar</option><option value="€">€ — Euro</option></select></Field>
+        </Card>
+        <Card>
+          <div className="mf-card-title">Preferencias visuales</div>
+          <p className="mf-config-note">🌿 Mi Finanzas usa una paleta suave y natural pensada para que revisar tus números se sienta tranquilo, no estresante.</p>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* APP ROOT                                                                 */
+/* ---------------------------------------------------------------------- */
+
+const STORAGE_KEY = "miFinanzasData_v2";
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* localStorage no disponible */ }
+  return null;
+}
+
+function App() {
+  const saved = useMemo(loadSaved, []);
+  const [page, setPage] = useState("dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [months, setMonths] = useState(saved?.months || MONTHS_SEED);
+  const [mesKey, setMesKey] = useState(saved?.mesKey || DEFAULT_MONTH_KEY);
+  const [transactions, setTransactions] = useState(saved?.transactions || []);
+  const [fixedExpenses, setFixedExpenses] = useState(saved?.fixedExpenses || []);
+  const [goals, setGoals] = useState(saved?.goals || []);
+  const [categorias, setCategorias] = useState(saved?.categorias || CATEGORY_LIST);
+  const [metodos, setMetodos] = useState(saved?.metodos || PAYMENT_METHODS);
+  const [presupuesto, setPresupuesto] = useState(saved?.presupuesto ?? 0);
+  const [moneda, setMoneda] = useState(saved?.moneda || "Q");
+  const [googleClientId, setGoogleClientId] = useState(() => { try { return localStorage.getItem("mf_google_client_id") || ""; } catch (e) { return ""; } });
+
+  useEffect(() => { try { localStorage.setItem("mf_google_client_id", googleClientId); } catch (e) {} }, [googleClientId]);
+
+  useEffect(() => {
+    const data = { months, mesKey, transactions, fixedExpenses, goals, categorias, metodos, presupuesto, moneda };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) { /* almacenamiento lleno o no disponible */ }
+  }, [months, mesKey, transactions, fixedExpenses, goals, categorias, metodos, presupuesto, moneda]);
+
+  const getSnapshot = () => ({ months, mesKey, transactions, fixedExpenses, goals, categorias, metodos, presupuesto, moneda });
+  const applySnapshot = (data) => {
+    if (!data) return;
+    if (data.months) setMonths(data.months);
+    if (data.mesKey) setMesKey(data.mesKey);
+    if (data.transactions) setTransactions(data.transactions);
+    if (data.fixedExpenses) setFixedExpenses(data.fixedExpenses);
+    if (data.goals) setGoals(data.goals);
+    if (data.categorias) setCategorias(data.categorias);
+    if (data.metodos) setMetodos(data.metodos);
+    if (data.presupuesto !== undefined) setPresupuesto(data.presupuesto);
+    if (data.moneda) setMoneda(data.moneda);
+  };
+
+  const resetData = () => {
+    if (!window.confirm("¿Seguro que quieres borrar todos tus datos guardados en este dispositivo? Esta acción no se puede deshacer.")) return;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    setMonths(MONTHS_SEED); setMesKey(DEFAULT_MONTH_KEY);
+    setTransactions([]); setFixedExpenses([]); setGoals([]);
+    setCategorias(CATEGORY_LIST); setMetodos(PAYMENT_METHODS);
+    setPresupuesto(0); setMoneda("Q");
+  };
+
+  return (
+    <div className="mf-app">
+      <Sidebar page={page} setPage={setPage} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+        <div className="mf-topbar">
+          <button className="mf-topbar-menu-btn" onClick={() => setSidebarOpen(true)}>☰</button>
+          <span className="mf-topbar-brand">🌿 MI FINANZAS</span>
+        </div>
+        <main className="mf-main">
+          {page === "dashboard" && <Dashboard transactions={transactions} fixedExpenses={fixedExpenses} goals={goals} mesKey={mesKey} setMesKey={setMesKey} moneda={moneda} presupuesto={presupuesto} months={months} setMonths={setMonths} setTransactions={setTransactions} />}
+          {page === "registro" && <Registro transactions={transactions} setTransactions={setTransactions} mesKey={mesKey} setMesKey={setMesKey} categorias={categorias} moneda={moneda} months={months} setMonths={setMonths} goals={goals} />}
+          {page === "fijos" && <GastosFijos fixedExpenses={fixedExpenses} setFixedExpenses={setFixedExpenses} transactions={transactions} setTransactions={setTransactions} mesKey={mesKey} setMesKey={setMesKey} categorias={categorias} moneda={moneda} months={months} setMonths={setMonths} />}
+          {page === "metas" && <Metas goals={goals} setGoals={setGoals} moneda={moneda} transactions={transactions} />}
+          {page === "hormiga" && <GastosHormiga transactions={transactions} setTransactions={setTransactions} mesKey={mesKey} setMesKey={setMesKey} categorias={categorias} moneda={moneda} months={months} setMonths={setMonths} />}
+          {page === "anual" && <ResumenAnual transactions={transactions} moneda={moneda} months={months} />}
+          {page === "config" && (
+            <Configuracion
+              categorias={categorias} setCategorias={setCategorias} metodos={metodos} setMetodos={setMetodos}
+              presupuesto={presupuesto} setPresupuesto={setPresupuesto} moneda={moneda} setMoneda={setMoneda}
+              onExport={() => exportToExcel({ months, transactions, fixedExpenses, goals, moneda })}
+              onImport={(file) => importFromExcel(file, applySnapshot)}
+              onReset={resetData}
+              getSnapshot={getSnapshot} applySnapshot={applySnapshot}
+              googleClientId={googleClientId} setGoogleClientId={setGoogleClientId}
+            />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+</script>
+</body>
+</html>
